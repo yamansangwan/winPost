@@ -1,16 +1,35 @@
 const userModel = require('../models/user.model');
 
+const isValidRequestBody = body =>
+    body !== null && typeof body === 'object' && !Array.isArray(body);
+
+const sendError = (res, err) => {
+    const status = err.name === 'ValidationError' || err.name === 'CastError'
+        ? 400
+        : 500;
+
+    return res.status(status).json({
+        message: err.message
+    });
+};
+
 const createUser = async (req,res) => {
       try {
+
+        
+        if (!isValidRequestBody(req.body)) {
+            return res.status(400).json({
+                message: "Request body must be an object"
+            });
+        }
+
         const user = await userModel.create(req.body);
         res.status(201).json({
             message : "User Created Successfully",
             user : user
         })
       } catch(err){
-        res.status(500).json({
-            message : err.message
-        })
+        sendError(res, err);
       }
 }
 
@@ -21,9 +40,7 @@ const getUsers = async (req, res) => {
             users : users
         })
     } catch(err){
-        res.status(500).json({
-            message : err.message
-        })
+        sendError(res, err);
     }
 }
 
@@ -41,14 +58,18 @@ const getUser = async (req,res) => {
             user : user
         })
     } catch(err) {
-        res.status(500).json({
-            message : err.message
-        });
+        sendError(res, err);
 }}
 
 
 const updateUser = async (req, res) => {
     try {
+        if (!isValidRequestBody(req.body)) {
+            return res.status(400).json({
+                message: "Request body must be an object"
+            });
+        }
+
         const user = await userModel.findByIdAndUpdate(
             req.params.id,
             req.body,
@@ -68,10 +89,7 @@ const updateUser = async (req, res) => {
             user : user
         })
     } catch(err){
-        res.status(500).json({
-            message : err.message
-
-        })
+        sendError(res, err);
     }
 }
 
@@ -91,9 +109,7 @@ const deleteUser = async (req, res) => {
         });
 
     } catch(err) {
-        res.status(500).json({
-            message: err.message
-        });
+        sendError(res, err);
     }
 };
 
